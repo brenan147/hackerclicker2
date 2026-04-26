@@ -40,6 +40,91 @@ export const ETH_UPGRADES = [
   { id: 'e10', name: 'Auto-Turret', desc: 'Defense: Auto-destroys 1 threat/3s', game: 'firewall', baseCost: 2, effect: { firewallAutoKill: 3 }, icon: '🔫' },
   { id: 'e11', name: 'Overclock', desc: 'Defense: +10s defense time', game: 'firewall', baseCost: 5, effect: { firewallTime: 10 }, icon: '⚙️' },
   { id: 'e12', name: 'Black ICE', desc: 'Defense: 4x reward multiplier', game: 'firewall', baseCost: 10, effect: { firewallRewardMult: 4 }, icon: '🧊' },
+  // DDoS Attack upgrades
+  { id: 'e13', name: 'Botnet Amplifier', desc: 'DDoS: +5s attack time', game: 'ddos', baseCost: 3, effect: { ddosTime: 5 }, icon: '🌐' },
+  { id: 'e14', name: 'Traffic Surge', desc: 'DDoS: Targets spawn 30% faster', game: 'ddos', baseCost: 6, effect: { ddosSpawnRate: 0.3 }, icon: '⚡' },
+  { id: 'e15', name: 'Zero-Day Exploit', desc: 'DDoS: 3x reward multiplier', game: 'ddos', baseCost: 12, effect: { ddosRewardMult: 3 }, icon: '💀' },
+  { id: 'e16', name: 'Quantum Flood', desc: 'DDoS: Auto-click targets', game: 'ddos', baseCost: 20, effect: { ddosAutoClick: true }, icon: '🔬' },
+];
+
+// Dark Web Marketplace items
+export const DARK_WEB_ITEMS = [
+  { id: 'dw1', name: 'Stolen Credit Cards', desc: 'Instant ₿1000', price: 50, effect: { instantBtc: 1000 }, icon: '💳', rarity: 'common' },
+  { id: 'dw2', name: 'Zero-Day Exploit', desc: '+50% click power (1 hour)', price: 200, effect: { tempClickMult: 1.5, duration: 3600 }, icon: '🔓', rarity: 'rare' },
+  { id: 'dw3', name: 'Quantum Computer Core', desc: '+1000 BPS (permanent)', price: 5000, effect: { permanentBps: 1000 }, icon: '⚛️', rarity: 'epic' },
+  { id: 'dw4', name: 'Anonymous Network Access', desc: 'All rewards +25% (24 hours)', price: 1000, effect: { tempRewardMult: 1.25, duration: 86400 }, icon: '🕵️', rarity: 'rare' },
+  { id: 'dw5', name: 'Nuclear Launch Codes', desc: 'Instant ₿50000', price: 2500, effect: { instantBtc: 50000 }, icon: '🚀', rarity: 'legendary' },
+  { id: 'dw6', name: 'Time Machine', desc: 'Reset all cooldowns', price: 800, effect: { resetCooldowns: true }, icon: '⏰', rarity: 'epic' },
+];
+
+// Achievements
+export const ACHIEVEMENTS = [
+  { id: 'a1', name: 'First Click', desc: 'Click the Bitcoin 1 time', requirement: { totalClicks: 1 }, reward: { btc: 10 }, icon: '👆', unlocked: false },
+  { id: 'a2', name: 'Bitcoin Millionaire', desc: 'Mine ₿1,000,000 total', requirement: { totalBtc: 1000000 }, reward: { eth: 5 }, icon: '💰', unlocked: false },
+  { id: 'a3', name: 'Firewall Master', desc: 'Reach firewall level 5', requirement: { firewallLevel: 5 }, reward: { btc: 10000 }, icon: '🛡️', unlocked: false },
+  { id: 'a4', name: 'Hacking Legend', desc: 'Complete 100 minigames', requirement: { hackAttempts: 100 }, reward: { eth: 10 }, icon: '🎯', unlocked: false },
+  { id: 'a5', name: 'Crypto Whale', desc: 'Own ₿10,000 at once', requirement: { maxBtcHeld: 10000 }, reward: { bps: 100 }, icon: '🐋', unlocked: false },
+  { id: 'a6', name: 'Speed Runner', desc: 'Reach ₿1000 in under 10 minutes', requirement: { timeTo1000: 600 }, reward: { clickPower: 50 }, icon: '⚡', unlocked: false },
+  { id: 'a7', name: 'Dark Web Trader', desc: 'Buy 10 items from dark web', requirement: { darkWebPurchases: 10 }, reward: { btc: 5000 }, icon: '🕸️', unlocked: false },
+  { id: 'a8', name: 'Perfect Heist', desc: 'Complete bank heist without detection', requirement: { perfectHeist: true }, reward: { eth: 25 }, icon: '💎', unlocked: false },
+];
+
+// Random Events
+export const RANDOM_EVENTS = [
+  {
+    id: 're1',
+    name: 'Bitcoin Halving',
+    desc: 'Bitcoin rewards halved for 30 seconds!',
+    duration: 30,
+    effect: { rewardMult: 0.5 },
+    probability: 0.1,
+    icon: '📉'
+  },
+  {
+    id: 're2',
+    name: 'Pump & Dump',
+    desc: 'All rewards doubled for 60 seconds!',
+    duration: 60,
+    effect: { rewardMult: 2.0 },
+    probability: 0.05,
+    icon: '🚀'
+  },
+  {
+    id: 're3',
+    name: 'Security Breach',
+    desc: 'Firewall level decreased by 1!',
+    duration: 0,
+    effect: { firewallLevel: -1 },
+    probability: 0.15,
+    icon: '🚨'
+  },
+  {
+    id: 're4',
+    name: 'Lucky Break',
+    desc: 'Instant ₿500 bonus!',
+    duration: 0,
+    effect: { instantBtc: 500 },
+    probability: 0.2,
+    icon: '🍀'
+  },
+  {
+    id: 're5',
+    name: 'Market Crash',
+    desc: 'Lost 10% of current BTC!',
+    duration: 0,
+    effect: { btcLossPercent: 0.1 },
+    probability: 0.1,
+    icon: '📈'
+  },
+  {
+    id: 're6',
+    name: 'Anonymous Donation',
+    desc: 'Received ₿1000 from unknown source!',
+    duration: 0,
+    effect: { instantBtc: 1000 },
+    probability: 0.08,
+    icon: '🎁'
+  }
 ];
 
 export function getUpgradeCost(baseCost, costMult, owned) {

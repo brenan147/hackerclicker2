@@ -1,13 +1,14 @@
 import React from 'react';
-import { Wifi, Building2, Shield, Key } from 'lucide-react';
+import { Wifi, Building2, Shield, Key, Zap } from 'lucide-react';
 import { sounds } from '@/lib/sounds';
 
-export default function MinigamePanel({ onOpenWifi, onOpenBank, onOpenFirewall, onOpenEncryption, cooldowns }) {
+export default function MinigamePanel({ onOpenWifi, onOpenBank, onOpenFirewall, onOpenEncryption, onOpenDDoS, cooldowns }) {
   const games = [
     { key: 'wifi', label: 'Hack WiFi', icon: Wifi, color: 'text-primary border-primary/30 hover:bg-primary/10', onClick: onOpenWifi },
     { key: 'bank', label: 'Bank Heist', icon: Building2, color: 'text-destructive border-destructive/30 hover:bg-destructive/10', onClick: onOpenBank },
     { key: 'firewall', label: 'Defend', icon: Shield, color: 'text-blue-400 border-blue-500/30 hover:bg-blue-500/10', onClick: onOpenFirewall },
     { key: 'encryption', label: 'Decrypt', icon: Key, color: 'text-purple-400 border-purple-500/30 hover:bg-purple-500/10', onClick: onOpenEncryption },
+    { key: 'ddos', label: 'DDoS Attack', icon: Zap, color: 'text-red-400 border-red-500/30 hover:bg-red-500/10', onClick: onOpenDDoS },
   ];
 
   return (

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { CLICK_UPGRADES, PASSIVE_UPGRADES, ETH_UPGRADES, getUpgradeCost } from './gameData';
+import { CLICK_UPGRADES, PASSIVE_UPGRADES, ETH_UPGRADES, getUpgradeCost, DARK_WEB_ITEMS, ACHIEVEMENTS, RANDOM_EVENTS } from './gameData';
 
 const SAVE_KEY = 'hacker_clicker_save';
 
@@ -31,6 +31,16 @@ function getDefaultState() {
     clicksSinceLastEth: 0,
     hackAttempts: 0,
     firewallLevel: 0,
+    // New features
+    darkWebItems: {},
+    achievements: {},
+    activeEvents: [],
+    eventCooldown: 0,
+    gameStartTime: Date.now(),
+    maxBtcHeld: 0,
+    darkWebPurchases: 0,
+    perfectHeistCount: 0,
+    tempEffects: {},
   };
 }
 
@@ -185,7 +195,7 @@ export default function useGameState() {
     setState(prev => {
       const newUpgrades = {};
       [...CLICK_UPGRADES, ...PASSIVE_UPGRADES].forEach(u => {
-        newUpgrades[u.id] = 10; // max level
+        newUpgrades[u.id] = 10;
       });
       let newClickPower = 1;
       let newBps = 0;
@@ -204,6 +214,131 @@ export default function useGameState() {
     });
   }, []);
 
+  const buyDarkWebItem = useCallback((itemId) => {
+    setState(prev => {
+      const item = DARK_WEB_ITEMS.find(i => i.id === itemId);
+      if (!item || prev.btc < item.price) return prev;
+
+      let newState = { ...prev, btc: prev.btc - item.price, darkWebPurchases: prev.darkWebPurchases + 1 };
+
+      if (item.effect.instantBtc) {
+        newState.btc += item.effect.instantBtc;
+        newState.totalBtc += item.effect.instantBtc;
+      }
+      if (item.effect.permanentBps) {
+        newState.bps += item.effect.permanentBps;
+      }
+
+      return newState;
+    });
+  }, []);
+
+  const checkAchievements = useCallback(() => {
+    setState(prev => {
+      const newAchievements = { ...prev.achievements };
+      let newBtc = prev.btc;
+      let newEth = prev.eth;
+      let newBps = prev.bps;
+      let newClickPower = prev.clickPower;
+
+      ACHIEVEMENTS.forEach(achievement => {
+        if (!newAchievements[achievement.id]) {
+          let unlocked = false;
+
+          if (achievement.requirement.totalClicks && prev.totalClicks >= achievement.requirement.totalClicks) unlocked = true;
+          if (achievement.requirement.totalBtc && prev.totalBtc >= achievement.requirement.totalBtc) unlocked = true;
+          if (achievement.requirement.firewallLevel && prev.firewallLevel >= achievement.requirement.firewallLevel) unlocked = true;
+          if (achievement.requirement.hackAttempts && prev.hackAttempts >= achievement.requirement.hackAttempts) unlocked = true;
+
+          if (unlocked) {
+            newAchievements[achievement.id] = true;
+            if (achievement.reward.btc) newBtc += achievement.reward.btc;
+            if (achievement.reward.eth) newEth += achievement.reward.eth;
+            if (achievement.reward.bps) newBps += achievement.reward.bps;
+            if (achievement.reward.clickPower) newClickPower += achievement.reward.clickPower;
+          }
+        }
+      });
+
+      return {
+        ...prev,
+        achievements: newAchievements,
+        btc: newBtc,
+        eth: newEth,
+        bps: newBps,
+        clickPower: newClickPower,
+      };
+    });
+  }, []);
+
+  const triggerRandomEvent = useCallback(() => {
+    setState(prev => {
+      if (prev.eventCooldown > 0) return prev;
+
+      const availableEvents = RANDOM_EVENTS.filter(event => Math.random() < event.probability);
+      if (availableEvents.length === 0) return prev;
+
+      const event = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+      let newState = { ...prev, eventCooldown: 300 };
+
+      if (event.effect.rewardMult) {
+        newState.activeEvents = [...newState.activeEvents, {
+          ...event,
+          startTime: Date.now(),
+          endTime: Date.now() + (event.duration * 1000)
+        }];
+      } else if (event.effect.instantBtc) {
+        newState.btc += event.effect.instantBtc;
+        newState.totalBtc += event.effect.instantBtc;
+      } else if (event.effect.firewallLevel) {
+        newState.firewallLevel = Math.max(0, newState.firewallLevel + event.effect.firewallLevel);
+      } else if (event.effect.btcLossPercent) {
+        const loss = Math.floor(newState.btc * event.effect.btcLossPercent);
+        newState.btc = Math.max(0, newState.btc - loss);
+      }
+
+      return newState;
+    });
+  }, []);
+
+  useEffect(() => {
+    setState(prev => ({
+      ...prev,
+      maxBtcHeld: Math.max(prev.maxBtcHeld, prev.btc)
+    }));
+  }, [state.btc]);
+
+  useEffect(() => {
+    const interval = setInterval(checkAchievements, 5000);
+    return () => clearInterval(interval);
+  }, [checkAchievements]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Math.random() < 0.01) {
+        triggerRandomEvent();
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [triggerRandomEvent]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setState(prev => {
+        const now = Date.now();
+        return {
+          ...prev,
+          eventCooldown: Math.max(0, prev.eventCooldown - 1),
+          activeEvents: prev.activeEvents.filter(event => event.endTime > now),
+          tempEffects: Object.fromEntries(
+            Object.entries(prev.tempEffects).filter(([_, effect]) => effect.expires > now)
+          )
+        };
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   return {
     ...state,
     click,
@@ -219,5 +354,8 @@ export default function useGameState() {
     setBps,
     setFirewallLevel,
     unlockAllUpgrades,
+    buyDarkWebItem,
+    checkAchievements,
+    triggerRandomEvent,
   };
 }

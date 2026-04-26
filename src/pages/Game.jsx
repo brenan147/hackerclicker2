@@ -11,22 +11,26 @@ import BankHeist from '@/components/game/BankHeist';
 import FirewallDefense from '@/components/game/FirewallDefense';
 import EncryptionBreaker from '@/components/game/EncryptionBreaker';
 import EthShop from '@/components/game/EthShop';
+import DDoSAttack from '@/components/game/DDoSAttack';
+import DarkWebMarketplace from '@/components/game/DarkWebMarketplace';
+import Achievements from '@/components/game/Achievements';
+import ActiveEvents from '@/components/game/ActiveEvents';
 import ModMenu from '@/components/ModMenu';
 import { Button } from '@/components/ui/button';
-import { RotateCcw, Music, Music2 } from 'lucide-react';
+import { RotateCcw, Music, Music2, Trophy, ShoppingBag } from 'lucide-react';
 import { formatBTC } from '@/lib/gameData';
 
 const COOLDOWN_TIME = 30;
 
 export default function Game() {
-  const game = useGameState();
-  const playerRef = useRef(null);
   const [activeMinigame, setActiveMinigame] = useState(null);
-  const [cooldowns, setCooldowns] = useState({ wifi: 0, bank: 0, firewall: 0, encryption: 0 });
+  const [cooldowns, setCooldowns] = useState({ wifi: 0, bank: 0, firewall: 0, encryption: 0, ddos: 0 });
   const [showModMenu, setShowModMenu] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [showMusicPlayer, setShowMusicPlayer] = useState(true);
   const [keySequence, setKeySequence] = useState('');
+  const [showDarkWeb, setShowDarkWeb] = useState(false);
+  const [showAchievements, setShowAchievements] = useState(false);
 
   useEffect(() => {
     const initYTPlayer = () => {
@@ -64,6 +68,7 @@ export default function Game() {
         bank: Math.max(0, prev.bank - 1),
         firewall: Math.max(0, prev.firewall - 1),
         encryption: Math.max(0, prev.encryption - 1),
+        ddos: Math.max(0, prev.ddos - 1),
       }));
     }, 1000);
     return () => clearInterval(interval);
@@ -152,6 +157,24 @@ export default function Game() {
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => setShowDarkWeb(true)}
+              className="text-muted-foreground hover:text-purple-400 rounded-lg px-3 py-2 text-sm border border-border/20 hover:border-purple-500/40 bg-background/80"
+            >
+              <ShoppingBag className="w-4 h-4 mr-1" />
+              Dark Web
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAchievements(true)}
+              className="text-muted-foreground hover:text-yellow-400 rounded-lg px-3 py-2 text-sm border border-border/20 hover:border-yellow-500/40 bg-background/80"
+            >
+              <Trophy className="w-4 h-4 mr-1" />
+              Achievements
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={game.resetGame}
               className="text-muted-foreground hover:text-destructive text-xs"
             >
@@ -179,6 +202,8 @@ export default function Game() {
           firewallLevel={game.firewallLevel}
         />
 
+        <ActiveEvents activeEvents={game.activeEvents} />
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <div className="space-y-4">
             <div className="border border-border/50 rounded-xl bg-card/50 backdrop-blur p-4">
@@ -196,6 +221,7 @@ export default function Game() {
               onOpenBank={() => openMinigame('bank')}
               onOpenFirewall={() => openMinigame('firewall')}
               onOpenEncryption={() => openMinigame('encryption')}
+              onOpenDDoS={() => openMinigame('ddos')}
               cooldowns={cooldowns}
             />
             <button
@@ -264,11 +290,38 @@ export default function Game() {
             onClose={closeMinigame}
           />
         )}
+        {activeMinigame === 'ddos' && (
+          <DDoSAttack
+            clickPower={game.clickPower}
+            ethUpgrades={game.ethUpgrades}
+            onReward={handleReward}
+            onClose={closeMinigame}
+          />
+        )}
       </AnimatePresence>
 
       <AnimatePresence>
         {showModMenu && (
           <ModMenu game={game} onClose={() => setShowModMenu(false)} />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showDarkWeb && (
+          <DarkWebMarketplace
+            btc={game.btc}
+            onBuyItem={game.buyDarkWebItem}
+            onClose={() => setShowDarkWeb(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showAchievements && (
+          <Achievements
+            achievements={game.achievements}
+            onClose={() => setShowAchievements(false)}
+          />
         )}
       </AnimatePresence>
     </div>
