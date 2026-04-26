@@ -32,6 +32,9 @@ export default function Game() {
   const [showDarkWeb, setShowDarkWeb] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
 
+  const game = useGameState();
+  const playerRef = useRef(null);
+
   useEffect(() => {
     const initYTPlayer = () => {
       if (window.YT && !playerRef.current) {
