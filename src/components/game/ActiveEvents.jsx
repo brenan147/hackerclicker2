@@ -23,7 +23,7 @@ const EVENT_COLORS = {
 };
 
 export default function ActiveEvents({ activeEvents }) {
-  if (activeEvents.length === 0) return null;
+  if (!activeEvents || activeEvents.length === 0) return null;
 
   return (
     <div className="border border-border/50 rounded-xl bg-card/50 backdrop-blur p-3 space-y-2">

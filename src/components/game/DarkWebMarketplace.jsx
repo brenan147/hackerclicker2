@@ -13,7 +13,7 @@ const RARITY_COLORS = {
   legendary: 'bg-yellow-500'
 };
 
-export default function DarkWebMarketplace({ btc, onBuyItem, onClose }) {
+export default function DarkWebMarketplace({ btc = 0, onBuyItem, onClose }) {
   const [selectedItem, setSelectedItem] = useState(null);
 
   const handleBuy = (item) => {

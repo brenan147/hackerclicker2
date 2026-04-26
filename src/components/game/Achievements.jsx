@@ -4,8 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { ACHIEVEMENTS } from '@/lib/gameData';
 import { X, Trophy, Lock } from 'lucide-react';
 
-export default function Achievements({ achievements, onClose }) {
-  const unlockedCount = Object.keys(achievements).length;
+export default function Achievements({ achievements = {}, onClose }) {
+  const unlockedCount = Object.keys(achievements || {}).length;
   const totalCount = ACHIEVEMENTS.length;
 
   return (
@@ -25,7 +25,7 @@ export default function Achievements({ achievements, onClose }) {
         <div className="p-4 max-h-96 overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {ACHIEVEMENTS.map(achievement => {
-              const isUnlocked = achievements[achievement.id];
+              const isUnlocked = achievements && achievements[achievement.id];
               const rewardText = Object.entries(achievement.reward)
                 .map(([key, value]) => {
                   if (key === 'btc') return `₿${value}`;

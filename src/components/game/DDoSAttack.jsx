@@ -8,7 +8,7 @@ const TARGET_SPAWN_RATE = 800; // ms
 const GAME_DURATION = 20; // seconds
 const TARGET_LIFETIME = 2000; // ms
 
-export default function DDoSAttack({ clickPower, ethUpgrades, onReward, onClose }) {
+export default function DDoSAttack({ clickPower = 1, ethUpgrades = {}, onReward, onClose }) {
   const [targets, setTargets] = useState([]);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
